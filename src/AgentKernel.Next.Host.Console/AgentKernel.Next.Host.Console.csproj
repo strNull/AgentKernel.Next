@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="..\AgentKernel.Next.Abstractions\AgentKernel.Next.Abstractions.csproj" />
+    <ProjectReference Include="..\AgentKernel.Next.Core\AgentKernel.Next.Core.csproj" />
+    <ProjectReference Include="..\AgentKernel.Next.Infrastructure.FileSystem\AgentKernel.Next.Infrastructure.FileSystem.csproj" />
+    <ProjectReference Include="..\AgentKernel.Next.Providers.OpenAICompatible\AgentKernel.Next.Providers.OpenAICompatible.csproj" />
+    <ProjectReference Include="..\AgentKernel.Next.Skills\AgentKernel.Next.Skills.csproj" />
+    <ProjectReference Include="..\AgentKernel.Next.Tools.PowerShell\AgentKernel.Next.Tools.PowerShell.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>

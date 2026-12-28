@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="..\..\src\AgentKernel.Next.Abstractions\AgentKernel.Next.Abstractions.csproj" />
+    <ProjectReference Include="..\..\src\AgentKernel.Next.Core\AgentKernel.Next.Core.csproj" />
+    <ProjectReference Include="..\..\src\AgentKernel.Next.Infrastructure.Sqlite\AgentKernel.Next.Infrastructure.Sqlite.csproj" />
+    <ProjectReference Include="..\..\src\AgentKernel.Next.Providers.OpenAICompatible\AgentKernel.Next.Providers.OpenAICompatible.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>

@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/AgentKernel.Next.Infrastructure.FileSystem/AgentKernel.Next.Infrastructure.FileSystem.csproj" />
+    <ProjectReference Include="../../src/AgentKernel.Next.Infrastructure.Sqlite/AgentKernel.Next.Infrastructure.Sqlite.csproj" />
+  </ItemGroup>
+</Project>
