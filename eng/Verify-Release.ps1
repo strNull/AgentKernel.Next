@@ -52,6 +52,25 @@ function Invoke-Sdk([string]$Label, [string[]]$Arguments) {
     } finally { $proc.Dispose() }
     $steps.Add([ordered]@{ name=$Label; args=$Arguments; exit=$rc; seconds=[math]::Round($watch.Elapsed.TotalSeconds,3) })
     Save-Summary
+    if ($rc -ne 0 -and $Label -in 'test-Release','test-Debug' -and (Test-Path "$log/$Label.trx")) {
+        # Never stream TRX parameters, exception text, file paths or test output into public logs.
+        try {
+            [xml]$trx = Get-Content -LiteralPath "$log/$Label.trx" -Raw
+            $failed = $trx.SelectNodes("//*[local-name()='UnitTestResult' and @outcome='Failed']")
+            Write-Host "Failed tests: $($failed.Count)"
+            foreach ($row in $failed | Select-Object -First 10) {
+                $method = $row.GetAttribute('testName').Split('(')[0]
+                if ($method -cnotmatch '^AgentKernel\.Next\.Core\.Tests\.[A-Za-z0-9_]+\.[A-Za-z0-9_]+$') { continue }
+                $message = $row.SelectSingleNode(".//*[local-name()='ErrorInfo']/*[local-name()='Message']")?.InnerText
+                $stack = $row.SelectSingleNode(".//*[local-name()='ErrorInfo']/*[local-name()='StackTrace']")?.InnerText
+                $kind = [regex]::Match([string]$message, '^[A-Za-z0-9_.]+Exception\b').Value
+                $line = [regex]::Match([string]$stack, '\.cs:line (\d+)').Groups[1].Value
+                Write-Host "Failed test: $method $kind line=$line"
+            }
+        } catch {
+            Write-Host 'TRX failure summary unavailable.'
+        }
+    }
     if ($rc -ne 0) { throw "$Label failed with exit code $rc. See $file." }
     if (Select-String -LiteralPath $file,"$file.stderr" -Quiet -Pattern '\b(?:NU19\d\d|NU30\d\d|NU1603|NU1605|NU1701)\b' ) {
         $issues.Add("Review audit or dependency warning in $Label")
