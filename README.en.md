@@ -4,11 +4,11 @@
 
 Suppose a model asks to write a note. The user can decline, request another write, close the app and decide later. The host controls identity, resource access and the decision. The runtime persists the conversation and pending call, checks policy on resume and returns the result or rejection to the model.
 
-**v0.1.0-rc.1 review draft.** Feature frozen, limited maintenance. Source only. Public licensing is pending. No NuGet release. Windows x64 and .NET 10 are the targets. SDK build, fresh public restore and full tests are pending.
+**v0.1.0-rc.1 review draft.** Feature frozen, limited maintenance. Source only. Public licensing is pending. No NuGet release. Targets Windows x64 and .NET 10. See [Windows CI](https://github.com/strNull/AgentKernel.Next/actions/workflows/ci.yml) for results by commit.
 
 ## Five-minute walkthrough
 
-Use a writable copy of the whole repository, a stable .NET 10 x64 SDK and access to NuGet.org for the first restore. Run from the repository root. No API key is needed. Five minutes is a goal. A cold start has not been timed.
+Use a writable copy of the whole repository, a stable .NET 10 x64 SDK and access to NuGet.org for the first restore. Run from the repository root. No API key is needed. One Windows x64 run took about 18 seconds for a cold restore, build and all five lessons, excluding SDK installation. Timing depends on the machine and network.
 
 Check `dotnet --list-sdks` and `dotnet --version` in this directory for a selected 10.0.x SDK. See [SDK troubleshooting](docs/support.md). The optional temporary download script runs the entire verification suite.
 
@@ -60,6 +60,6 @@ Run in an isolated Windows x64 environment with Git, PowerShell 7.2+, .NET 10 SD
 pwsh -NoProfile -File ./eng/Verify-Release.ps1
 ~~~
 
-A supplemental Windows run compiled sources directly and exercised all five lessons separately and an external program on PowerShell's .NET 10.0.14 with local packages. The SDK path, clean public restore, hosted CI, live endpoints and cross-platform behavior remain unverified. Hosted jobs, complex recovery and memory policies are experimental. The host must enforce isolation and reconcile external effects. Arbitrary exactly-once execution is unsupported.
+Windows x64 verification used SDK 10.0.405 and runtime 10.0.16 for two clean NuGet.org restores, the Release build and all five lessons. The script also checks the Release suite, Debug core tests and a separate consumer. Live endpoints and other platforms remain unverified. Hosted jobs, complex recovery and memory policies are experimental. The host must enforce isolation and reconcile external effects. Arbitrary exactly-once execution is unsupported.
 
 [Scope](docs/support.md) · [Release notes](RELEASE-NOTES.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Dependencies](THIRD-PARTY.md) · [License proposal](LICENSE.candidate.md)

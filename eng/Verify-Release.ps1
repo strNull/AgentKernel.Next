@@ -17,7 +17,8 @@ $steps = [Collections.Generic.List[object]]::new()
 $check = [ordered]@{ status='INCOMPLETE'; started=[DateTimeOffset]::Now.ToString('o'); steps=$steps }
 $official = 'https://api.nuget.org/v3/index.json'
 $issues = [Collections.Generic.List[string]]::new()
-$filter = ((Get-Content "$PSScriptRoot/core-tests.txt" | ForEach-Object { "FullyQualifiedName~$_" }) -join '|')
+$coreTests = Get-Content "$PSScriptRoot/core-tests.txt"
+$filter = (($coreTests | ForEach-Object { "FullyQualifiedName~$_" }) -join '|')
 [void](New-Item -ItemType Directory -Path $root)
 [void](New-Item -ItemType Directory -Path $repo,$log)
 Write-Host "Private evidence directory: $log"
@@ -71,9 +72,14 @@ function Confirm-Suite([string]$Tag, [int]$Minimum) {
     [xml]$xml = Get-Content "$log/$Tag.trx" -Raw
     $nodes = @($xml.TestRun.Results.UnitTestResult)
     $counts = $xml.TestRun.ResultSummary.Counters
-    if ($nodes.Count -lt $Minimum -or $nodes.Count -ne [int]$counts.total -or
+    if ($xml.TestRun.ResultSummary.outcome -ne 'Completed' -or [int]$counts.executed -ne $nodes.Count -or
+        $nodes.Count -lt $Minimum -or $nodes.Count -ne [int]$counts.total -or
+        @($nodes.executionId | Sort-Object -Unique).Count -ne $nodes.Count -or
         [int]$counts.passed -ne $nodes.Count -or @($nodes | Where-Object outcome -ne 'Passed').Count) {
         throw "Incomplete suite $Tag"
+    }
+    foreach ($class in $coreTests) {
+        if (!($nodes.testName -like "*.$class.*")) { throw "Missing $class in $Tag" }
     }
     $probe = @($nodes | Where-Object testName -like '*ReleaseEnvironmentTests.TestHostRunsOnTargetRuntime')
     if ($probe.Count -ne 1 -or $probe[0].Output.StdOut -notmatch 'Runtime=\.NET 10\.0\.\d+ Target=\.NETCoreApp,Version=v10\.0 Host=\S+ HostVersion=\d+') {
@@ -143,7 +149,11 @@ function Confirm-Graph {
 }
 function Confirm-PackageReport([string]$Mode, [array]$Projects) {
     $report = Get-Content "$log/$Mode.log" -Raw | ConvertFrom-Json -AsHashtable
-    if ($report['version'] -ne 1 -or !$report['projects']) { throw "Incomplete $Mode report" }
+    $options = $report['parameters'] -split '\s+'
+    if ($report['version'] -ne 1 -or !$report['projects'] -or
+        "--$Mode" -notin $options -or '--include-transitive' -notin $options) {
+        throw "Incomplete $Mode report"
+    }
     if ($report['problems']) { $issues.Add("Inspect query problems in $Mode.log") }
     if (@($report['sources']).Count -ne 1 -or $report['sources'][0] -ne $official) {
         throw "Unexpected sources in $Mode report"
@@ -284,6 +294,11 @@ try {
     foreach ($tag in 'test-Release','test-Debug') {
         if ($check.Contains($tag)) { $safe[$tag] = $check[$tag].passed }
     }
+    $safe.quickStartSeconds = $check['quickStartSeconds']
     Write-Host ($safe | ConvertTo-Json -Compress -Depth 5)
+    if ($env:GITHUB_STEP_SUMMARY) {
+        @('### Windows x64 / .NET 10', '```json', ($safe | ConvertTo-Json -Depth 5), '```') |
+            Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Encoding utf8
+    }
     Pop-Location
 }

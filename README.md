@@ -4,11 +4,11 @@
 
 假设模型请求写一份便签。你希望用户可以先拒绝，关掉应用，改天再决定是否批准一次新请求。宿主管理身份、目录和决定。运行时保存对话、待审批的工具调用及检查点，重开时核对权限，把执行结果或拒绝原因交还模型。
 
-**v0.1.0-rc.1 评审稿** · 功能冻结，有限维护。只提供源码。尚未授权公开分发，未发布 NuGet。目标为 Windows x64 和 .NET 10。正式 SDK 构建、公网还原和全量测试待验。
+**v0.1.0-rc.1 评审稿** · 功能冻结，有限维护。只提供源码。尚未授权公开分发，未发布 NuGet。面向 Windows x64 和 .NET 10。各提交的验收结果见 [Windows CI](https://github.com/strNull/AgentKernel.Next/actions/workflows/ci.yml)。
 
 ## 五分钟快速入门
 
-从解压后的完整源码根目录执行。需要稳定版 .NET 10 x64 SDK、可写目录和首次访问 NuGet.org 的网络。运行时无需密钥。五分钟是入门目标，首次下载和运行耗时尚未测得。
+从解压后的完整源码根目录执行。需要稳定版 .NET 10 x64 SDK、可写目录和首次访问 NuGet.org 的网络。运行时无需密钥。Windows x64 实测首次空缓存还原、编译和五课合计约 18 秒，不含 SDK 安装。耗时随网络和机器而变。
 
 先用 `dotnet --list-sdks` 和 `dotnet --version` 确认当前目录选中 10.0.x。缺少 SDK 时见[安装与排错](docs/support.md)。临时下载脚本会执行整套验收。
 
@@ -109,6 +109,6 @@ Console.WriteLine(answer);
 pwsh -NoProfile -File ./eng/Verify-Release.ps1
 ~~~
 
-补充实验在 PowerShell 承载的 .NET 10.0.14 上逐课运行了五课和外部示例，使用独立编译与本地包。未验证目标 SDK、全新公网还原、托管 CI、真实端点或跨平台兼容。长期托管、复杂恢复和记忆策略属于实验范围。宿主需承担权限边界及外部副作用核对。运行旧宿主前先读[隔离要求](SECURITY.md)。
+Windows x64 已用 SDK 10.0.405 和运行时 10.0.16 完成两轮空缓存还原、Release 构建和默认五课。验收脚本另检查全量测试、Debug 核心集合与独立消费者。真实端点和其他平台未验证。长期托管、复杂恢复和记忆策略属于实验范围。宿主需承担权限边界及外部副作用核对。运行旧宿主前先读[隔离要求](SECURITY.md)。
 
 [发布说明](RELEASE-NOTES.md) · [变更](CHANGELOG.md) · [贡献](CONTRIBUTING.md) · [安全](SECURITY.md) · [依赖](THIRD-PARTY.md) · [许可待定](LICENSE.candidate.md)
