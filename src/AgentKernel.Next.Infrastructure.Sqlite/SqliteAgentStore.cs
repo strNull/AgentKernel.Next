@@ -3042,9 +3042,18 @@ public sealed partial class SqliteAgentStore : IAgentRuntimeStore, IToolExecutio
     private async Task<SqliteConnection> OpenConnectionAsync(CancellationToken cancellationToken)
     {
         SqliteConnection connection = new(_connectionString);
-        await connection.OpenAsync(cancellationToken);
-        await ExecuteAsync(connection, "PRAGMA busy_timeout = 5000", _ => { }, cancellationToken);
-        return connection;
+        try
+        {
+            await connection.OpenAsync(cancellationToken);
+            await ExecuteAsync(connection, "PRAGMA busy_timeout = 5000", _ => { }, cancellationToken);
+            return connection;
+        }
+        catch
+        {
+            // The caller cannot dispose a connection that setup never returned.
+            await connection.DisposeAsync();
+            throw;
+        }
     }
 
     private static Task<ToolExecutionState?> ReadToolExecutionStateAsync(
