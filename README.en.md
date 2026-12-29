@@ -1,10 +1,18 @@
 # AgentKernel.Next
 
+[![Windows .NET 10](https://github.com/strNull/AgentKernel.Next/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/strNull/AgentKernel.Next/actions/workflows/ci.yml)
+
 **A .NET Agent Runtime with tool execution, human approval, persistent state and resumable workflows.** [中文](README.md) · [Lessons](examples/AgentKernel.QuickStart/README.md) · [Architecture and API](docs/guide.md)
 
 Suppose a model asks to write a note. The user can decline, request another write, close the app and decide later. The host controls identity, resource access and the decision. The runtime persists the conversation and pending call, checks policy on resume and returns the result or rejection to the model.
 
-**v0.1.0-rc.1 review draft.** Feature frozen, limited maintenance. Source only. Public licensing is pending. No NuGet release. Targets Windows x64 and .NET 10. See [Windows CI](https://github.com/strNull/AgentKernel.Next/actions/workflows/ci.yml) for results by commit.
+**v0.1.0-rc.1 · First public source preview** · [MIT](LICENSE) · By [大司农](https://github.com/strNull)
+
+## Core features
+
+- Stream a reply and continue a conversation on the same thread.
+- Register tools, check policy and feed individual results back into the next model turn.
+- Persist pending calls and checkpoints in SQLite. Reopen the store in a new process and recheck authority before acting on a decision.
 
 ## Five-minute walkthrough
 
@@ -33,6 +41,8 @@ dotnet restore ../Consumer/Consumer.csproj --configfile NuGet.Config
 dotnet run --project ../Consumer -c Release --no-restore
 ~~~
 
+## Runtime architecture
+
 ~~~mermaid
 flowchart TD
     A["Host · AgentProfile"] --> B["AgentKernel"]
@@ -52,14 +62,28 @@ See the [complete live C# example](README.md) for the project references and cli
 
 Retain the thread ID for follow-ups. Streaming is a preview. Match the catalog and executor IDs. An empty allowlist leaves tools unrestricted. To disable tools, set AllowToolCalls to false and provide an empty router. Check PendingApproval and use TryResumeApprovalAsync with the original identity. Check call IDs, individual results and the target before retrying a write. Completion alone does not guarantee success.
 
-## Verification and limits
+## Build and test
 
-Run in an isolated Windows x64 environment with Git, PowerShell 7.2+, .NET 10 SDK and the matching ASP.NET Core runtime. Append `-DownloadSdk` for a checksum-verified Microsoft SDK in a temporary directory. The command produces private logs in the reported evidence directory.
+~~~powershell
+dotnet restore AgentKernel.Next.sln -m:1 --configfile NuGet.Config
+dotnet build AgentKernel.Next.sln -c Release --no-restore -m:1
+dotnet test tests/AgentKernel.Next.Core.Tests -c Release --no-build
+~~~
+
+For the full acceptance run, use an isolated Windows x64 environment with Git, PowerShell 7.2+, .NET 10 SDK and the matching ASP.NET Core runtime. Append `-DownloadSdk` for a checksum-verified Microsoft SDK in a temporary directory. The command produces private logs in the reported evidence directory.
 
 ~~~powershell
 pwsh -NoProfile -File ./eng/Verify-Release.ps1
 ~~~
 
-Windows x64 verification used SDK 10.0.405 and runtime 10.0.16 for two clean NuGet.org restores, the Release build and all five lessons. The script also checks the Release suite, Debug core tests and a separate consumer. Live endpoints and other platforms remain unverified. Hosted jobs, complex recovery and memory policies are experimental. The host must enforce isolation and reconcile external effects. Arbitrary exactly-once execution is unsupported.
+The Windows x64 checks used SDK 10.0.405 and runtime 10.0.16. Both clean restores and all five lessons passed. The Release suite passed 2,863 tests and the Debug core suite passed 384, with no skips. The separate consumer returned Pong.
 
-[Scope](docs/support.md) · [Release notes](RELEASE-NOTES.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Dependencies](THIRD-PARTY.md) · [License proposal](LICENSE.candidate.md)
+## Limits and maintenance
+
+Live endpoints and other platforms remain unverified. Hosted jobs, complex recovery and memory policies are experimental. The host must enforce isolation and reconcile external effects. Arbitrary exactly-once execution is unsupported.
+
+Features are frozen. Maintenance is limited to fixes for usability, correctness and security boundaries. This preview ships as source only, without NuGet packages or binaries.
+
+Copyright (c) 2026 大司农. Third-party components retain their own licenses.
+
+[Scope](docs/support.md) · [Release notes](RELEASE-NOTES.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Dependencies](THIRD-PARTY.md) · [MIT License](LICENSE)

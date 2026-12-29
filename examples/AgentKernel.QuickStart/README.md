@@ -62,7 +62,7 @@ var reply = await kernel.RunStreamingAsync(agent, followUp, new ConsoleTokens())
 
 `loop` 仍只调用一次 `RunAsync`。模型脚本第一次请求东店，读到回填才请求西店。获得两笔金额后，它从回填构造 `add_cents` 的两个整数参数，第三次工具回填后形成报告。这是三个有先后关系的调用，示例不展示并行工具调度。
 
-试着把 [east.txt](Fixtures/east.txt) 改成 `101`，把 [west.txt](Fixtures/west.txt) 改成 `4321`，再次运行 `loop`，不要加 `--no-build`。新简报应显示合计 4422 分。若只想改脚本，入口是 `OfflineModel.Plan`。模型脚本没有持有执行器或文件路径。示例同时检查调用顺序、返回状态、最终数字及求和结果。
+试着把 [east.txt](Fixtures/east.txt) 改成 `101`，把 [west.txt](Fixtures/west.txt) 改成 `4321`，再次运行 `loop`，不要加 `--no-build`。新简报应显示合计 4422 分。运行完整验收前请将两份日报恢复为 1255 和 2730 分，验收脚本会核对原始数值与合计。若只想改脚本，入口是 `OfflineModel.Plan`。模型脚本没有持有执行器或文件路径。示例同时检查调用顺序、返回状态、最终数字及求和结果。
 
 ## 4 · 拒绝后重新申请
 

@@ -1,10 +1,18 @@
 # AgentKernel.Next
 
+[![Windows .NET 10](https://github.com/strNull/AgentKernel.Next/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/strNull/AgentKernel.Next/actions/workflows/ci.yml)
+
 **支持工具执行、人工审批、状态持久化和任务恢复的 .NET Agent 运行时。** [English](README.en.md) · [五课教程](examples/AgentKernel.QuickStart/README.md) · [架构和 API](docs/guide.md)
 
 假设模型请求写一份便签。你希望用户可以先拒绝，关掉应用，改天再决定是否批准一次新请求。宿主管理身份、目录和决定。运行时保存对话、待审批的工具调用及检查点，重开时核对权限，把执行结果或拒绝原因交还模型。
 
-**v0.1.0-rc.1 评审稿** · 功能冻结，有限维护。只提供源码。尚未授权公开分发，未发布 NuGet。面向 Windows x64 和 .NET 10。各提交的验收结果见 [Windows CI](https://github.com/strNull/AgentKernel.Next/actions/workflows/ci.yml)。
+**v0.1.0-rc.1 · 首个公开源码预览版** · [MIT](LICENSE) · 作者 [大司农](https://github.com/strNull)
+
+## 核心功能
+
+- 在同一线程中流式回答、追问并保留上下文。
+- 注册工具，按策略决定是否执行，将每次调用的结果交回模型，继续下一步。
+- 用 SQLite 保存待审批的调用和检查点。进程重启后可以恢复审批，执行前重新核对权限。
 
 ## 五分钟快速入门
 
@@ -32,6 +40,8 @@ Copy-Item ./eng/consumer/Consumer.csproj.in ../Consumer/Consumer.csproj
 dotnet restore ../Consumer/Consumer.csproj --configfile NuGet.Config
 dotnet run --project ../Consumer -c Release --no-restore
 ~~~
+
+## 运行时架构
 
 ~~~mermaid
 flowchart TD
@@ -101,14 +111,28 @@ Console.WriteLine(answer);
 | 等待人决定 | 检查 PendingApproval、Checkpoint，按原身份核实目标与权限，再用 TryResumeApprovalAsync。拒绝后重发需要新的审批编号 |
 | 重启与异常 | 恢复同一存储和身份。回执不明先查目标，避免重复副作用。单机审批恢复不保证任意外部动作恰好一次 |
 
-## 测试和限制
+## 构建与测试
 
-在独立的 Windows x64 环境用 PowerShell 7.2+ 执行下列命令。需要 Git、.NET 10 SDK 及其 ASP.NET Core 运行时。可追加 `-DownloadSdk` 从微软下载固定版本并校验，在临时目录展开。详见[复验说明](docs/support.md)。
+~~~powershell
+dotnet restore AgentKernel.Next.sln -m:1 --configfile NuGet.Config
+dotnet build AgentKernel.Next.sln -c Release --no-restore -m:1
+dotnet test tests/AgentKernel.Next.Core.Tests -c Release --no-build
+~~~
+
+要执行完整验收，在独立的 Windows x64 环境用 PowerShell 7.2+ 执行下列命令。需要 Git、.NET 10 SDK 及其 ASP.NET Core 运行时。可追加 `-DownloadSdk` 从微软下载固定版本并校验，在临时目录展开。详见[复验说明](docs/support.md)。
 
 ~~~powershell
 pwsh -NoProfile -File ./eng/Verify-Release.ps1
 ~~~
 
-Windows x64 已用 SDK 10.0.405 和运行时 10.0.16 完成两轮空缓存还原、Release 构建和默认五课。验收脚本另检查全量测试、Debug 核心集合与独立消费者。真实端点和其他平台未验证。长期托管、复杂恢复和记忆策略属于实验范围。宿主需承担权限边界及外部副作用核对。运行旧宿主前先读[隔离要求](SECURITY.md)。
+Windows x64 使用 SDK 10.0.405 和运行时 10.0.16 完成两轮空缓存还原与五课。Release 全量 2863 项、Debug 核心 384 项全部通过，均无跳过。独立应用返回 Pong。
 
-[发布说明](RELEASE-NOTES.md) · [变更](CHANGELOG.md) · [贡献](CONTRIBUTING.md) · [安全](SECURITY.md) · [依赖](THIRD-PARTY.md) · [许可待定](LICENSE.candidate.md)
+## 已知限制与维护策略
+
+真实端点和其他平台未验证。长期托管、复杂恢复和记忆策略属于实验范围。宿主需承担权限边界及外部副作用核对。运行旧宿主前先读[隔离要求](SECURITY.md)。
+
+功能冻结，有限维护。仅考虑影响可用性、正确性和安全边界的修复。本版只提供源码，不发布 NuGet 包或编译好的程序。
+
+Copyright (c) 2026 大司农。第三方组件保留各自的许可和署名。
+
+[发布说明](RELEASE-NOTES.md) · [变更](CHANGELOG.md) · [贡献](CONTRIBUTING.md) · [安全](SECURITY.md) · [依赖](THIRD-PARTY.md) · [MIT 许可证](LICENSE)
