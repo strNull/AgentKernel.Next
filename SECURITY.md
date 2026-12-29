@@ -2,7 +2,7 @@
 
 ## 报告
 
-请在 GitHub 的 Security 页面查找 Report a vulnerability，私下报告影响当前源码预览版的问题。若看不到入口，请仅在公开议题中请求私密联系方式，不要披露细节。
+本仓库已启用 GitHub 私密漏洞报告。请登录 GitHub，通过 [Report a vulnerability](https://github.com/strNull/AgentKernel.Next/security/advisories/new) 私下报告影响当前源码预览版的问题。也可以从 [Security Advisories](https://github.com/strNull/AgentKernel.Next/security/advisories) 进入。若入口不可用，请仅在公开议题中请求私密联系方式，不要披露细节。
 
 提供受影响提交、运行环境、最小合成案例、期望边界和影响。不要发送密钥、真实对话、客户文档、数据库、访问令牌或未经脱敏的请求与响应。意外暴露的凭据应由其持有人撤销并替换。
 
