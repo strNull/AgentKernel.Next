@@ -4,6 +4,8 @@
 
 **支持工具执行、人工审批、状态持久化和任务恢复的 .NET Agent 运行时。** [English](README.en.md) · [五课教程](examples/AgentKernel.QuickStart/README.md) · [架构和 API](docs/guide.md)
 
+我们在 Windows 应用中通过 AgentKernel.Next 调用过真实大模型。
+
 假设模型请求写一份便签。你希望用户可以先拒绝，关掉应用，改天再决定是否批准一次新请求。宿主管理身份、目录和决定。运行时保存对话、待审批的工具调用及检查点，重开时核对权限，把执行结果或拒绝原因交还模型。
 
 **v0.1.0-rc.1 · 首个公开源码预览版** · [MIT](LICENSE) · 作者 [大司农](https://github.com/strNull)
@@ -99,7 +101,7 @@ if (!result.IsCompleted || result.PendingApproval != null ||
 Console.WriteLine(answer);
 ~~~
 
-先运行 `dotnet restore ../MyApp/MyApp.csproj --configfile NuGet.Config` 和 `dotnet build ../MyApp -m:1 --no-restore`。只有允许发送数据及计费后才运行 `dotnet run --project ../MyApp --no-build`。需要流式或工具接入时，按[真实模式说明](examples/AgentKernel.QuickStart/README.md)选择 `hello --live` 或 `tool --live`。线上效果未验收。
+先运行 `dotnet restore ../MyApp/MyApp.csproj --configfile NuGet.Config` 和 `dotnet build ../MyApp -m:1 --no-restore`。只有允许发送数据及计费后才运行 `dotnet run --project ../MyApp --no-build`。需要流式或工具接入时，按[真实模式说明](examples/AgentKernel.QuickStart/README.md)选择 `hello --live` 或 `tool --live`。
 
 ## 从问答到工具执行
 
@@ -129,7 +131,7 @@ Windows x64 使用 SDK 10.0.405 和运行时 10.0.16 完成两轮空缓存还原
 
 ## 已知限制与维护策略
 
-真实端点和其他平台未验证。长期托管、复杂恢复和记忆策略属于实验范围。宿主需承担权限边界及外部副作用核对。运行旧宿主前先读[隔离要求](SECURITY.md)。
+本次发布验收使用模拟模型，仅覆盖 Windows x64。长期托管、复杂恢复和记忆策略属于实验范围。宿主需承担权限边界及外部副作用核对。运行旧宿主前先读[隔离要求](SECURITY.md)。
 
 功能冻结，有限维护。仅考虑影响可用性、正确性和安全边界的修复。本版只提供源码，不发布 NuGet 包或编译好的程序。
 

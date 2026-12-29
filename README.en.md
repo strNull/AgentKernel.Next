@@ -4,6 +4,8 @@
 
 **A .NET Agent Runtime with tool execution, human approval, persistent state and resumable workflows.** [中文](README.md) · [Lessons](examples/AgentKernel.QuickStart/README.md) · [Architecture and API](docs/guide.md)
 
+We've used AgentKernel.Next with live LLMs in a Windows application.
+
 Suppose a model asks to write a note. The user can decline, request another write, close the app and decide later. The host controls identity, resource access and the decision. The runtime persists the conversation and pending call, checks policy on resume and returns the result or rejection to the model.
 
 **v0.1.0-rc.1 · First public source preview** · [MIT](LICENSE) · By [大司农](https://github.com/strNull)
@@ -80,7 +82,7 @@ The Windows x64 checks used SDK 10.0.405 and runtime 10.0.16. Both clean restore
 
 ## Limits and maintenance
 
-Live endpoints and other platforms remain unverified. Hosted jobs, complex recovery and memory policies are experimental. The host must enforce isolation and reconcile external effects. Arbitrary exactly-once execution is unsupported.
+The release checks used simulated models on Windows x64 only. Hosted jobs, complex recovery and memory policies are experimental. The host must enforce isolation and reconcile external effects. Arbitrary exactly-once execution is unsupported.
 
 Features are frozen. Maintenance is limited to fixes for usability, correctness and security boundaries. This preview ships as source only, without NuGet packages or binaries.
 
