@@ -18,4 +18,12 @@ jobs:
           dotnet-version: '10.0.405'
       - name: Restore, audit, build and verify isolated source
         shell: pwsh
-        run: pwsh -NoProfile -File ./eng/Verify-Release.ps1
+        env:
+          # Hosted SDKs can inject local sources even when NuGet.Config clears them.
+          DisableImplicitLibraryPacksFolder: 'true'
+          DisableImplicitNuGetFallbackFolder: 'true'
+          TEMP: ${{ runner.temp }}
+          TMP: ${{ runner.temp }}
+        run: |
+          Write-Host "SDK library-packs present: $(Test-Path (Join-Path $env:DOTNET_ROOT 'library-packs'))"
+          pwsh -NoProfile -File ./eng/Verify-Release.ps1
